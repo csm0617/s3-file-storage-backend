@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS `file` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    `file_key` VARCHAR(64) NOT NULL COMMENT '文件唯一标识（UUID）',
+    `file_name` VARCHAR(255) NOT NULL COMMENT '原始文件名',
+    `file_md5` VARCHAR(32) NOT NULL COMMENT '文件MD5哈希值',
+    `file_size` BIGINT NOT NULL COMMENT '文件大小（字节）',
+    `content_type` VARCHAR(128) NOT NULL DEFAULT 'application/octet-stream' COMMENT 'MIME类型',
+    `bucket` VARCHAR(64) NOT NULL COMMENT 'S3存储桶名称',
+    `path` VARCHAR(512) NOT NULL DEFAULT '' COMMENT '文件目录路径',
+    `object_key` VARCHAR(512) NOT NULL COMMENT 'S3对象键（bucket中的完整路径）',
+    `status` TINYINT NOT NULL DEFAULT 0 COMMENT '文件状态：0-上传中 1-已完成',
+    `upload_id` VARCHAR(128) NOT NULL DEFAULT '' COMMENT 'S3分片上传ID（大文件上传时使用）',
+    `callback_url` VARCHAR(512) NOT NULL DEFAULT '' COMMENT '上传完成回调URL（可选）',
+    `unique_key` VARCHAR(609) AS (IF(`status` = 1, CONCAT(`file_md5`, '/', `bucket`, '/', `path`), NULL)) STORED COMMENT '条件唯一键：status=1时为md5/bucket/path，用于秒传幂等',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY `uk_file_key` (`file_key`),
+    UNIQUE KEY `uk_unique_key` (`unique_key`),
+    KEY `idx_file_md5` (`file_md5`),
+    KEY `idx_bucket_path` (`bucket`, `path`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='文件元数据表';

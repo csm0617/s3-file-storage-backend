@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${MYSQL_URL:jdbc:mysql://172.16.209.11:3306/file_storage?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+s3:
+  endpoint: ${S3_ENDPOINT:http://172.16.209.11:9000}
+  access-key: ${S3_ACCESS_KEY:minioadmin}
+  secret-key: ${S3_SECRET_KEY:minioadmin}
+  region: ${S3_REGION:cn-north-1}
+  path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+  presign:
+    enabled: ${S3_PRESIGN_ENABLED:true}
+    expire-minutes: ${S3_PRESIGN_EXPIRE_MINUTES:30}
+
+file:
+  upload:
+    default-chunk-size: ${FILE_UPLOAD_CHUNK_SIZE:5242880}
+    max-file-size: ${FILE_UPLOAD_MAX_SIZE:1073741824}
+    expire-hours: ${FILE_UPLOAD_EXPIRE_HOURS:24}
+  callback:
+    enabled: ${FILE_CALLBACK_ENABLED:true}
+    retry-times: ${FILE_CALLBACK_RETRY_TIMES:3}

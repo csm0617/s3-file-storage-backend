@@ -1,0 +1,28 @@
+FROM eclipse-temurin:8u432-b06-jre-mysqlclient-noble-amd64
+
+LABEL maintainer="storage-service"
+
+WORKDIR /app
+
+COPY target/file-storage-service-1.0.0.jar app.jar
+
+ENV MYSQL_URL=jdbc:mysql://localhost:3306/file_storage?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai \
+    MYSQL_USERNAME=root \
+    MYSQL_PASSWORD=123456 \
+    S3_ENDPOINT=http://localhost:9000 \
+    S3_ACCESS_KEY=minioadmin \
+    S3_SECRET_KEY=minioadmin \
+    S3_REGION=us-east-1 \
+    S3_PRESIGN_UPLOAD_EXPIRATION=3600000 \
+    S3_PRESIGN_DOWNLOAD_EXPIRATION=3600000 \
+    FILE_DEFAULT_CHUNK_SIZE=5242880 \
+    FILE_MAX_FILE_SIZE=5368709120 \
+    FILE_UPLOAD_EXPIRE_HOURS=24 \
+    FILE_CALLBACK_ENABLED=true \
+    FILE_CALLBACK_RETRY_TIMES=3 \
+    SERVER_PORT=8080 \
+    JAVA_OPTS="-Xms256m -Xmx512m"
+
+EXPOSE ${SERVER_PORT}
+
+ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar app.jar"]
